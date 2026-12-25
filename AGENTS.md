@@ -37,6 +37,7 @@ After every feature, fix, or refactor, explicitly verify:
 1. **Database Schemas & Migrations**:
    - Always keep Go SQL queries, `database/migrations/*.sql`, and **all** `database/schema/*.sql` files (including `database/schema/00_complete_schema.sql`) in sync after every update or edit.
    - Verify any new migration is safe/idempotent and applied to the target database when requested or during testing.
+   - Whenever a database change is needed (grants, migrations, fixes, or production data changes), write the exact SQL that must be run in a temporary `.sql` file in the repository root (for example `db_changes.sql`) so the user can apply it to the VPS later. Do not only describe the SQL in chat or bury it in docs.
 2. **Security Vulnerabilities ("How can someone hack this after the update?")**:
    - Audit authentication (Clerk JWT verification, `UNIPHI_DEV_AUTH` never enabled in production), authorization/ownership checks (`instructor_id`, `class_instructors`, `student_id`, `quiz_students`), SQL parameterization, R2 object key/path validation (no path traversal or cross-user deletion), file upload size/MIME checks, rate limiting, and security headers.
 3. **Notifications**:
@@ -50,7 +51,7 @@ After every feature, fix, or refactor, explicitly verify:
 - If testing requires user flows (student/instructor/auth/etc.), create temporary test/fake accounts or test records, verify the behavior, and clean up temporary test data afterward.
 
 ### 4. Documentation, Design Skill, and Living `AGENTS.md`
-- **Docs**: Always keep `README.md`, `DESIGN.md`, `.env.local.example`, and inline docs/comments updated whenever behavior, stack, env vars, or UI patterns change.
+- **Docs**: Never edit `README.md` unless the change is genuinely important and meant to be documented there (for example, major setup, deployment, or architecture changes). Do not add small fixes, routine notes, or minor updates to `README.md`. Keep `DESIGN.md`, `.env.local.example`, and inline docs/comments updated whenever behavior, stack, env vars, or UI patterns change.
 - **Docker**: Update `Dockerfile` (and `docker-compose.yml` if present) in the same change whenever the stack, build steps, env vars, ports, or runtime dependencies change. Keep the Go stage tag matching the `go` directive in `go.mod`, the Node stage tag matching the Node version used for `web`, and the runtime Alpine tag on a supported release. Check that a Docker build still passes after the change.
 - **UI/Frontend Skill**: Always read and follow the `impeccable` skill (`.agents/skills/impeccable/SKILL.md`) for any frontend/UI design, redesign, component, or polish work. That folder is local only and is not tracked in git.
 - **Persist User Rules**: Whenever the user says to *always* do something from now on (or establishes a standing preference for future sessions), immediately add or update that rule in this `AGENTS.md` file.
