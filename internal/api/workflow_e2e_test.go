@@ -111,6 +111,21 @@ func (c *testClient) postForm(path string, fields map[string]string) (int, map[s
 	return status, out
 }
 
+func (c *testClient) postFormValues(path string, fields map[string][]string) (int, map[string]any) {
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	for k, values := range fields {
+		for _, v := range values {
+			_ = mw.WriteField(k, v)
+		}
+	}
+	_ = mw.Close()
+	status, raw := c.do("POST", path, &buf, mw.FormDataContentType())
+	var out map[string]any
+	_ = json.Unmarshal(raw, &out)
+	return status, out
+}
+
 func assertStatus(t *testing.T, name string, got, want int, body map[string]any) {
 	t.Helper()
 	if got != want {
@@ -274,6 +289,30 @@ func TestFullAppWorkflowE2E(t *testing.T) {
 		t.Fatalf("expected totalEnrolled=1, got %v", body["totalEnrolled"])
 	}
 
+	// The quiz student picker expects the same camelCase roster fields as the quiz detail page.
+	st, body = inst.postJSON("/api/actions/quiz-get-class-students", map[string]any{"classId": classID})
+	assertStatus(t, "quiz-get-class-students", st, 200, body)
+	roster, _ := body["students"].([]any)
+	if len(roster) != 1 {
+		t.Fatalf("expected 1 roster student, got %v", body["students"])
+	}
+	rosterStudent, _ := roster[0].(map[string]any)
+	for _, key := range []string{"id", "fullName", "studentId", "email"} {
+		if _, ok := rosterStudent[key]; !ok {
+			t.Fatalf("roster student missing %q: %v", key, rosterStudent)
+		}
+	}
+	if _, hasSnakeCase := rosterStudent["student_id"]; hasSnakeCase {
+		t.Fatalf("roster student should not expose snake_case fields: %v", rosterStudent)
+	}
+	if rosterStudent["fullName"] != "E2E Student" || rosterStudent["studentId"] != "E2E"+suffix {
+		t.Fatalf("unexpected roster student values: %v", rosterStudent)
+	}
+	rosterStudentID, _ := rosterStudent["id"].(string)
+	if !isUUID(rosterStudentID) {
+		t.Fatalf("expected UUID roster student id, got %v", rosterStudent["id"])
+	}
+
 	// 6. Instructor creates a quiz, adds questions, publishes it
 	cairoNow := time.Now().In(cairoLocation)
 	startAt := cairoNow.Add(10 * time.Minute).Format("2006-01-02T15:04")
@@ -291,6 +330,34 @@ func TestFullAppWorkflowE2E(t *testing.T) {
 	if idx := strings.Index(quizID, "?"); idx >= 0 {
 		quizID = quizID[:idx]
 	}
+
+	// A selected-students quiz accepts repeated selectedStudentIds form fields.
+	st, body = inst.postFormValues("/api/actions/quiz-create", map[string][]string{
+		"classId":            []string{classID},
+		"title":              []string{"E2E Selected Quiz"},
+		"startAt":            []string{startAt},
+		"joinWindowMinutes":  []string{"30"},
+		"durationMinutes":    []string{"30"},
+		"audience":           []string{"selected"},
+		"selectedStudentIds": []string{rosterStudentID},
+	})
+	assertStatus(t, "quiz-create selected", st, 200, body)
+	selectedRedir, _ := body["redirect"].(string)
+	selectedQuizID := strings.TrimPrefix(selectedRedir, "/instructor/quizzes/")
+	if idx := strings.Index(selectedQuizID, "?"); idx >= 0 {
+		selectedQuizID = selectedQuizID[:idx]
+	}
+	st, body = inst.getJSON("/api/instructor/quizzes/" + selectedQuizID)
+	assertStatus(t, "GET /api/instructor/quizzes/{selectedQuizId}", st, 200, body)
+	if settings, _ := body["settingsInitial"].(map[string]any); settings["audience"] != "selected" {
+		t.Fatalf("expected selected audience, got %v", body["settingsInitial"])
+	}
+	selectedIDs, _ := body["selectedStudentIds"].([]any)
+	if len(selectedIDs) != 1 || selectedIDs[0] != rosterStudentID {
+		t.Fatalf("expected selected student %s, got %v", rosterStudentID, body["selectedStudentIds"])
+	}
+	st, body = inst.postForm("/api/actions/quiz-delete", map[string]string{"quizId": selectedQuizID})
+	assertStatus(t, "quiz-delete selected", st, 200, body)
 
 	st, body = inst.postForm("/api/actions/quiz-add-question", map[string]string{
 		"quizId":        quizID,
