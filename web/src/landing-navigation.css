@@ -1,0 +1,255 @@
+/* Landing header and mobile navigation: crisp hairline, sleek low radius. */
+
+.siteHeader {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in oklch, var(--background) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.siteHeader.isScrolled {
+  background: var(--background);
+}
+
+.skipLink {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.skipLink:focus {
+  inset-inline-start: 1rem;
+}
+
+.navInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 3.75rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans-face), var(--font-arabic-face), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.navLinks {
+  display: none;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.navLinks a {
+  border-radius: var(--radius);
+  padding: 0.42rem 0.72rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.navLinks a:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.landingPage section[id],
+.landingPage article[id],
+.landingPage div[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+.navActions {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.navIconButton {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  color: var(--muted-foreground);
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.navIconButton:hover {
+  color: var(--foreground);
+  background: var(--muted);
+  border-color: var(--border);
+}
+
+.navSignIn {
+  border-radius: var(--radius);
+  padding: 0.48rem 0.78rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: color 140ms ease;
+}
+
+.navSignIn:hover {
+  color: var(--foreground);
+}
+
+.navSignUp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: var(--radius);
+  background: var(--primary);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--primary-foreground);
+  transition: background-color 140ms ease;
+}
+
+.navSignUp:hover {
+  background: color-mix(in oklch, var(--primary) 90%, var(--foreground));
+}
+
+.navPlaceholder {
+  display: block;
+  width: 6.5rem;
+  height: 2.15rem;
+}
+
+.navToggle {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  background: var(--card);
+}
+
+.mobileDialog {
+  margin: auto;
+  width: calc(100% - 2rem);
+  max-width: 22rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-lift);
+}
+
+.mobileDialog::backdrop {
+  background: rgb(8 14 11 / 48%);
+  backdrop-filter: blur(4px);
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialogClose {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+
+.mobileNav {
+  display: grid;
+  gap: 0.1rem;
+  margin-top: 0.5rem;
+}
+
+.mobileNav a {
+  border-radius: var(--radius);
+  padding: 0.65rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.mobileNav a:hover {
+  background: var(--muted);
+}
+
+.dialogActions {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.dialogSignUp,
+.dialogSignIn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: var(--radius);
+  padding: 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.dialogSignUp {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dialogSignIn {
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+@media (min-width: 900px) {
+  .navLinks,
+  .navActions {
+    display: flex;
+  }
+
+  .navToggle {
+    display: none;
+  }
+}

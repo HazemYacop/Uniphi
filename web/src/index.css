@@ -1,0 +1,8 @@
+@import "./globals.css";
+@import "./landing-content.css";
+@import "./landing-navigation.css";
+
+:root {
+  --font-sans-face: "Instrument Sans", "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic-face: "Alexandria", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}

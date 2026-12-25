@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" class="h-full antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Create classes, share join codes, and manage university quizzes in one workspace." />
+    <title>Uniphi | University quiz workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var m = document.cookie.match(/(?:^|; )uniphi_locale=(ar|en)/);
+          var l = m ? m[1] : "en";
+          var d = document.documentElement;
+          d.lang = l;
+          d.dir = l === "ar" ? "rtl" : "ltr";
+          var q = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+          var saved = function () {
+            var t = document.cookie.match(/(?:^|; )uniphi_theme=(dark|light)/);
+            return t ? t[1] : null;
+          };
+          var apply = function (dark) {
+            d.classList.toggle("dark", dark);
+            d.style.colorScheme = dark ? "dark" : "light";
+          };
+          var t = saved();
+          apply(t ? t === "dark" : !!(q && q.matches));
+          if (q) {
+            var onSystem = function (e) {
+              if (!saved()) apply(e.matches);
+            };
+            if (q.addEventListener) q.addEventListener("change", onSystem);
+            else if (q.addListener) q.addListener(onSystem);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-full flex-col">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

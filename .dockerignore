@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+web/.env.local
+web/node_modules
+web/dist
+*.exe
+uniphi-server
+.clerk
+.idea
+.vscode
+*.swp
+*.swo
+.DS_Store
