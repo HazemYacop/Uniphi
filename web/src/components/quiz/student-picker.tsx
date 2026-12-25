@@ -75,10 +75,15 @@ export default function StudentPicker({
     const next = new Set(selectedIds);
     let added = 0;
     const unmatched: string[] = [];
+    const seenUnmatched = new Set<string>();
     for (const token of tokens) {
       const matches = students.filter((student) => matchesToken(student, token));
       if (!matches.length) {
-        unmatched.push(token);
+        const key = token.toLowerCase();
+        if (!seenUnmatched.has(key)) {
+          seenUnmatched.add(key);
+          unmatched.push(token);
+        }
         continue;
       }
       for (const student of matches) {
@@ -92,9 +97,7 @@ export default function StudentPicker({
     const parts = [`${added} ${added === 1 ? "student" : "students"} added.`];
     if (unmatched.length) {
       parts.push(
-        `${unmatched.length} not found in this class: ${unmatched.slice(0, 5).join(", ")}${
-          unmatched.length > 5 ? ", …" : ""
-        }`
+        `${unmatched.length} not found in this class: ${unmatched.join(", ")}`
       );
     }
     setBulkMessage(parts.join(" "));
