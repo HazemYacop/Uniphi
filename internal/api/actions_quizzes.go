@@ -1422,10 +1422,10 @@ func (s *Server) actionQuizGetClassStudents(w http.ResponseWriter, r *http.Reque
 			continue
 		}
 		students = append(students, map[string]any{
-			"id":         id,
-			"full_name":  nullString(fullName),
-			"student_id": nullString(studentID),
-			"email":      nullString(email),
+			"id":        id,
+			"fullName":  fullName,
+			"studentId": studentID,
+			"email":     email,
 		})
 	}
 	writeResult(w, map[string]any{"students": students})
