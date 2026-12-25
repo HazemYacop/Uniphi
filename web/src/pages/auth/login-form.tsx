@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Loader2 } from "@/components/ui/icons";
 import { EyeIcon, EyeOffIcon } from "@/components/ui/icons";
 import { useSignIn } from "@clerk/nextjs/legacy";
-import { getClerkErrorMessage } from "@/lib/clerk-error";
+import { getClerkErrorCode, getClerkErrorMessage } from "@/lib/clerk-error";
 import { cn, getSafeNextPath } from "@/lib/utils";
 import AuthFormSkeleton from "@/components/auth/auth-form-skeleton";
 import { Button } from "@/components/ui/button";
@@ -127,6 +127,16 @@ function LoginFormContent() {
           signInError,
           "Invalid email or password."
         );
+        if (
+          getClerkErrorCode(signInError) === "session_exists" ||
+          /already signed in/i.test(rawMessage)
+        ) {
+          const callbackPath = safeNext
+            ? `/auth/callback?next=${encodeURIComponent(safeNext)}`
+            : "/auth/callback";
+          window.location.assign(`${window.location.origin}${callbackPath}`);
+          return;
+        }
         setError(rawMessage);
         showToast(rawMessage, "error");
         setLoading(false);

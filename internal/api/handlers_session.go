@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"time"
 )
@@ -16,6 +17,9 @@ func (s *Server) handleServerTime(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 	sess, ok, err := s.authenticateOptional(r)
 	locale := getLocale(r)
+	if err != nil {
+		log.Printf("session authentication failed: %v", err)
+	}
 	if err != nil || !ok || sess == nil {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"authenticated": false,
