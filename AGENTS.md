@@ -26,13 +26,18 @@ Uniphi is a university quiz workspace served by a single Go binary (`main.go`) t
 
 ## Mandatory Working Rules
 
-### 1. Whole-Codebase Regression, Cleanup & Cross-Reference Checks
+### 1. Production VPS / Server Access (Strict)
+- Never SSH into, run commands on, modify, or perform diagnostics against the production VPS or any production server/database unless the user **explicitly requests it in the current conversation**.
+- Never assume permission from credentials, SSH keys, `vps_commands.txt`, deploy scripts, past access, or "read-only" intentions. Do not guess or take initiative.
+- If production access seems needed, ask the user first and wait for clear approval before connecting.
+
+### 2. Whole-Codebase Regression, Cleanup & Cross-Reference Checks
 - After **every** change, search the entire codebase (`internal/`, `web/src/`, `database/`, configs, and docs) for callers, imports, types, shims, routes, and cross-references that could be affected.
 - After **every** update, check for unused code, legacy code, unused dependencies, and dead files across the codebase and remove them to keep the repository clean.
 - Keep code clean and concise—avoid redundant comments everywhere; only add comments where the *why* is non-obvious.
 - Keep `.env.local` and `.env.local.example` up to date after each update and remove unused keys.
 
-### 2. Post-Update Audit Checklist (Always Check All Four)
+### 3. Post-Update Audit Checklist (Always Check All Four)
 After every feature, fix, or refactor, explicitly verify:
 1. **Database Schemas & Migrations**:
    - Always keep Go SQL queries, `database/migrations/*.sql`, and **all** `database/schema/*.sql` files (including `database/schema/00_complete_schema.sql`) in sync after every update or edit.
@@ -45,12 +50,12 @@ After every feature, fix, or refactor, explicitly verify:
 4. **Languages & Localization (English & Arabic / RTL)**:
    - Verify both `en` and `ar` UI strings/translations are complete, RTL layout mirroring works (`dir="auto"` on user-entered quiz/question text, logical Tailwind properties `ms-*`, `me-*`, `start-*`, `end-*`), and Arabic typography (`Alexandria` under `html[lang="ar"]`) is preserved.
 
-### 3. Test Every Update's Functionality
+### 4. Test Every Update's Functionality
 - Always test what you changed end-to-end (frontend typecheck/build, `go test ./...`, live API endpoints, DB queries, and R2/integrations as applicable) unless the user explicitly tells you not to.
 - Always run and check `internal/api/workflow_e2e_test.go` (`go test -v ./internal/api -run TestFullAppWorkflowE2E`) when testing changes, and always update `internal/api/workflow_e2e_test.go` whenever a new feature, endpoint, or action is introduced.
 - If testing requires user flows (student/instructor/auth/etc.), create temporary test/fake accounts or test records, verify the behavior, and clean up temporary test data afterward.
 
-### 4. Documentation, Design Skill, and Living `AGENTS.md`
+### 5. Documentation, Design Skill, and Living `AGENTS.md`
 - **Docs**: Never edit `README.md` unless the change is genuinely important and meant to be documented there (for example, major setup, deployment, or architecture changes). Do not add small fixes, routine notes, or minor updates to `README.md`. Keep `DESIGN.md`, `.env.local.example`, and inline docs/comments updated whenever behavior, stack, env vars, or UI patterns change.
 - **Docker**: Update `Dockerfile` (and `docker-compose.yml` if present) in the same change whenever the stack, build steps, env vars, ports, or runtime dependencies change. Keep the Go stage tag matching the `go` directive in `go.mod`, the Node stage tag matching the Node version used for `web`, and the runtime Alpine tag on a supported release. Check that a Docker build still passes after the change.
 - **UI/Frontend Skill**: Always read and follow the `impeccable` skill (`.agents/skills/impeccable/SKILL.md`) for any frontend/UI design, redesign, component, or polish work. That folder is local only and is not tracked in git.
